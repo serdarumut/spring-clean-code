@@ -8,7 +8,7 @@ Claude Code için, Java ve Spring Boot projelerine özel sade bir Clean Code ski
 
 - **Sade:** Yaklaşık 80 satır kural, uzun açıklama yok. Örnekler ayrı bir dosyada duruyor ve sadece gerektiğinde okunuyor.
 - **Kapsamı belli:** Sadece Claude Java veya build dosyaları (`*.java`, `pom.xml`, `build.gradle`) üzerinde çalışırken devreye giriyor. Diğer projelerde araya girmiyor.
-- **Gerekene kadar sıfır maliyet:** `paths` ayarı sayesinde skill, Claude eşleşen bir dosyayı okuyana kadar listede bile görünmüyor. Yani Java olmayan projelerde ve oturumlarda hiç token harcamıyor. Testte doğrulandı: Python projesinde skill hiç görünmedi, Java projesinde ise ilk `.java` dosyası okunur okunmaz devreye girdi.
+- **Gerekene kadar sıfır maliyet:** `paths` ayarı sayesinde skill, Claude eşleşen bir dosyayı okuyana kadar listede bile görünmüyor. Yani Java olmayan projelerde ve oturumlarda hiç token harcamıyor. Proje seviyesi kurulumla yapılan testte doğrulandı: Python projesinde skill hiç görünmedi, Java projesinde ise ilk `.java` dosyası okunur okunmaz devreye girdi.
 - **Pratik:** Klasik Clean Code kurallarının yanında somut Java, Spring Boot ve Docker pratikleri.
 
 ## Neleri kapsıyor?
@@ -40,19 +40,25 @@ Ekibinle paylaşmak için `.claude/skills` klasörünü commit'le. Not: Skill pr
 
 ## Kullanım
 
-- **Otomatik:** Java veya Spring Boot projende her zamanki gibi çalış. Claude ilgili dosyaları okuduğunda ya da düzenlediğinde skill devreye girer.
+- **Otomatik:** Java veya Spring Boot projende her zamanki gibi çalış. Claude eşleşen bir dosyayı okuduğu ya da düzenlediği anda skill kullanılabilir hale gelir ve iş uygun olduğunda Claude onu yükler.
 - **Elle:** `/spring-clean-code` yazıp isteğini ekle:
   ```
   /spring-clean-code ProductController'a güncelleme endpoint'i ekle
   /spring-clean-code ProductService'i incele
   ```
+  `paths` ayarı yüzünden bu komut, oturumun en başında Claude bir Java veya build dosyası okuyana kadar görünmez. Henüz yoksa "ProductService'i incele" gibi normal bir istekle başla.
 
 ### Sadece elle çalışsın
 
-Skill'in sadece sen çağırdığında çalışmasını istiyorsan, `SKILL.md` dosyasının üst kısmına (frontmatter) şu satırı ekle:
+Skill'in sadece sen çağırdığında çalışmasını istiyorsan, `SKILL.md` dosyasının üst kısmındaki (frontmatter) `paths` bloğunu silip yerine `disable-model-invocation: true` yaz:
 ```yaml
+---
+name: spring-clean-code
+description: ...
 disable-model-invocation: true
+---
 ```
+Böylece komut her zaman kullanılabilir olur ve Claude skill'i kendiliğinden hiç yüklemez. Açıklaması da bağlama yüklenmediği için sen çağırana kadar yine hiç token harcamaz. `paths` ile `disable-model-invocation`'ı birlikte kullanma: komut, bir Java dosyası okunana kadar gizli kalır.
 
 ## Skill'li ve skill'siz
 
@@ -79,7 +85,7 @@ skills/spring-clean-code/
 
 ## Kaynak
 
-Kurallar Robert C. Martin'in *Clean Code: A Handbook of Agile Software Craftsmanship* kitabına dayanıyor. Kendi cümlelerimizle özetlendi ve Java, Spring Boot ve Docker pratikleriyle genişletildi.
+Kurallar Robert C. Martin'in *Clean Code: A Handbook of Agile Software Craftsmanship* kitabına dayanıyor. Kendi cümlelerimizle özetlendi ve Java, Spring Boot ve Docker pratikleriyle genişletildi. Bu proje yazarla ya da yayıneviyle bağlantılı değildir ve onlar tarafından onaylanmamıştır.
 
 Yazar: [@serdarumut](https://github.com/serdarumut)
 

@@ -8,7 +8,7 @@ A lean Clean Code skill for Claude Code, built for Java and Spring Boot projects
 
 - **Lean:** about 80 lines of rules, no long explanations. Examples live in a separate file that is read only when needed.
 - **Scoped:** it activates only when Claude works on Java or build files (`*.java`, `pom.xml`, `build.gradle`). In other projects it stays out of the way.
-- **Zero cost until needed:** thanks to the `paths` setting, the skill is not even listed until Claude reads a matching file, so it uses no tokens in non-Java projects or sessions. Verified in testing: in a Python project it never appeared; in a Java project it appeared right after the first `.java` file was read.
+- **Zero cost until needed:** thanks to the `paths` setting, the skill is not even listed until Claude reads a matching file, so it uses no tokens in non-Java projects or sessions. Verified in testing with a project-level install: in a Python project it never appeared; in a Java project it appeared right after the first `.java` file was read.
 - **Practical:** classic Clean Code rules plus concrete Java, Spring Boot and Docker practices.
 
 ## What it covers
@@ -40,19 +40,25 @@ Commit `.claude/skills` to share it with your team. Note: inside the project fol
 
 ## Usage
 
-- **Automatic:** work on a Java or Spring Boot project as usual. The skill loads when Claude reads or edits matching files.
+- **Automatic:** work on a Java or Spring Boot project as usual. The skill becomes available as soon as Claude reads or edits a matching file, and Claude loads it when the task fits.
 - **Manual:** type `/spring-clean-code` followed by your request:
   ```
   /spring-clean-code add an update endpoint to ProductController
   /spring-clean-code review ProductService
   ```
+  Because of `paths`, this command is hidden at the very start of a session, until Claude has read a Java or build file. If it is not there yet, start with a plain request such as "review ProductService".
 
 ### Manual only
 
-If you want the skill to run only when you call it, add this line to the frontmatter of `SKILL.md`:
+If you want the skill to run only when you call it, replace the `paths` block in the frontmatter of `SKILL.md` with `disable-model-invocation: true`:
 ```yaml
+---
+name: spring-clean-code
+description: ...
 disable-model-invocation: true
+---
 ```
+The command is then always available and Claude never loads the skill on its own. Its description is not loaded into the context either, so it still costs nothing until you call it. Don't keep `paths` together with `disable-model-invocation`: the command would stay hidden until a Java file is read.
 
 ## With vs. without the skill
 
@@ -79,7 +85,7 @@ skills/spring-clean-code/
 
 ## Credits
 
-The rules are based on *Clean Code: A Handbook of Agile Software Craftsmanship* by Robert C. Martin, summarized in our own words and extended with Java, Spring Boot and Docker practices.
+The rules are based on *Clean Code: A Handbook of Agile Software Craftsmanship* by Robert C. Martin, summarized in our own words and extended with Java, Spring Boot and Docker practices. This project is not affiliated with or endorsed by the author or the publisher.
 
 Author: [@serdarumut](https://github.com/serdarumut)
 

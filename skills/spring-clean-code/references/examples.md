@@ -21,7 +21,7 @@ public void renderForSingleTest() { ... }
 
 ## 2. Hidden side effect
 
-Before: the name says "check", but it also resets the session.
+Before: the name says "check", but it also resets the session. The repository returns `User` or null.
 ```java
 public boolean checkPassword(String userName, String password) {
     User user = userRepository.findByUserName(userName);
@@ -33,7 +33,7 @@ public boolean checkPassword(String userName, String password) {
 }
 ```
 
-After: the method only checks. The caller decides what happens next.
+After: the method only checks. The caller decides what happens next. The repository returns `Optional<User>`.
 ```java
 public boolean isPasswordValid(String userName, String password) {
     return userRepository.findByUserName(userName)
@@ -98,29 +98,45 @@ public ResponseEntity<ProductResponse> create(@Valid @RequestBody CreateProductR
 }
 ```
 
-## 5. Returning null → Optional or empty collection
+## 5. Returning null → exception, Optional or empty collection
 
-Before:
+Before: every caller must remember to check for null.
 ```java
-public Product findProduct(Long id) {
-    return productRepository.findById(id).orElse(null);
+public ProductResponse getProduct(Long id) {
+    return productRepository.findById(id).map(ProductResponse::from).orElse(null);
 }
 
-public List<Product> findByCategory(String category) {
-    List<Product> products = productRepository.findByCategory(category);
+public ProductResponse findBySku(String sku) {
+    return productRepository.findBySku(sku).map(ProductResponse::from).orElse(null);
+}
+
+public List<ProductResponse> findByCategory(String category) {
+    List<ProductResponse> products = productRepository.findByCategory(category).stream()
+            .map(ProductResponse::from)
+            .toList();
     return products.isEmpty() ? null : products;
 }
 ```
 
 After:
 ```java
-public Product getProduct(Long id) {
+// Absence is an error: throw. The API turns it into 404 (see example 6).
+public ProductResponse getProduct(Long id) {
     return productRepository.findById(id)
+            .map(ProductResponse::from)
             .orElseThrow(() -> new ProductNotFoundException(id));
 }
 
-public List<Product> findByCategory(String category) {
-    return productRepository.findByCategory(category); // empty list, never null
+// Absence is a normal outcome: return Optional and let the caller decide.
+public Optional<ProductResponse> findBySku(String sku) {
+    return productRepository.findBySku(sku).map(ProductResponse::from);
+}
+
+// Collections: return an empty list, never null.
+public List<ProductResponse> findByCategory(String category) {
+    return productRepository.findByCategory(category).stream()
+            .map(ProductResponse::from)
+            .toList();
 }
 ```
 
@@ -157,7 +173,7 @@ public class GlobalExceptionHandler {
 
 @GetMapping("/products/{id}")
 public ProductResponse get(@PathVariable Long id) {
-    return ProductResponse.from(productService.getProduct(id));
+    return productService.getProduct(id);
 }
 ```
 
@@ -196,7 +212,7 @@ WORKDIR /app
 COPY pom.xml .
 RUN mvn dependency:go-offline -B
 COPY src ./src
-RUN mvn package -DskipTests -B
+RUN mvn package -DskipTests -B   # tests run in CI, before the image is built
 
 # Runtime stage
 FROM eclipse-temurin:21-jre

@@ -31,7 +31,7 @@ paths:
 - Parameters: 0–2 ideal, 3 max. Group related ones into an object or DTO.
 - No boolean flag parameters: split into two methods.
 - No hidden side effects: the name says everything the method does.
-- Command-query separation: either change state or return a value, not both.
+- Command-query separation: queries never change state. A command may return the result of its change (e.g. the created DTO).
 - Throw exceptions, don't return error codes. No duplicated logic.
 - Replace long switch/if-else chains on type with polymorphism.
 
@@ -48,7 +48,7 @@ paths:
 - Records for DTOs. `final` for fields that don't change.
 - Optional only as a return type, never as a field or parameter.
 - Never return or pass null: use empty collections, Optional or a special-case object.
-- Unchecked exceptions with context: what failed and why. No `catch (Exception e)`, no empty catch blocks.
+- Unchecked exceptions with context: what failed and why. No empty catch blocks. Catch `Exception` only in a top-level fallback handler.
 - SLF4J logger, never System.out or printStackTrace.
 - Prefer a plain loop when a stream chain stops being readable.
 
@@ -56,8 +56,10 @@ paths:
 - Constructor injection with final fields, no field @Autowired. Lombok @RequiredArgsConstructor is fine if the project uses Lombok.
 - Thin controller, logic in service, data access in repository.
 - Never expose entities in the API: use request and response DTOs.
+- Services return DTOs. Entities stay inside the service layer.
 - Validate input with @Valid and Bean Validation. Central error handling with @RestControllerAdvice.
-- Correct HTTP status codes (201 on create, 404 when not found). Paginate list endpoints.
+- Correct HTTP status codes (201 on create, 404 when not found).
+- Paginate list endpoints that can grow without bound. Return a page DTO, not Spring's Page itself.
 - @Transactional on service methods, readOnly = true for queries. Never on controllers.
 - @ConfigurationProperties instead of scattered @Value.
 - Wrap third-party clients and their exceptions behind your own class.
