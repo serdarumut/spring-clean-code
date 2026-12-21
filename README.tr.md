@@ -70,7 +70,7 @@ Böylece komut her zaman kullanılabilir olur ve Claude skill'i kendiliğinden h
 | REST API | Controller advice ile merkezi hata yönetimi | 0/2 | 2/2 |
 | REST API | Validasyon hatalarının alan alan dönmesi | 0/2 | 2/2 |
 | REST API | Kodu tekrar eden yorumlar | 1/2 | 0/2 |
-| Kod inceleme | Bulunan yerleştirilmiş sorun (8 üzerinden) | 7 ve 7 | 8 ve 8 |
+| Kod inceleme | Bulunan yerleştirilmiş sorun (8 üzerinden) | 7/8 | 8/8 |
 | Kod inceleme | Sorunların önem derecesiyle etiketlenmesi | 0/2 | 2/2 |
 | Dockerfile | Multi-stage, önce bağımlılıklar, sabit versiyon, root olmayan kullanıcı, .dockerignore | 2/2 | 2/2 |
 | Dockerfile | Çalıştırılabilir jar | 2/2 (Dockerfile'da yama ile) | 2/2 (pom.xml'de düzeltilerek) |
