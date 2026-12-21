@@ -70,7 +70,7 @@ The command is then always available and Claude never loads the skill on its own
 | REST API | Central error handling with a controller advice | 0/2 | 2/2 |
 | REST API | Field-level validation errors | 0/2 | 2/2 |
 | REST API | Comments that only repeat the code | 1/2 | 0/2 |
-| Code review | Planted issues found (out of 8) | 7 and 7 | 8 and 8 |
+| Code review | Planted issues found (out of 8) | 7/8 | 8/8 |
 | Code review | Issues labeled by severity | 0/2 | 2/2 |
 | Dockerfile | Multi-stage, dependencies first, pinned versions, non-root user, .dockerignore | 2/2 | 2/2 |
 | Dockerfile | Executable jar | 2/2 (patched in the Dockerfile) | 2/2 (fixed in pom.xml) |
