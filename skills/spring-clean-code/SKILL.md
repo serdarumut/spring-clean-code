@@ -72,6 +72,7 @@ paths:
 ## Docker (only if the project uses it)
 - Copy pom.xml / build files first and download dependencies, then copy the source, so the dependency layer stays cached.
 - Multi-stage build: build with JDK, run on a JRE-only image.
+- Check that the build produces an executable jar: pom.xml needs spring-boot-maven-plugin in <build>. If it is missing, add it or call its repackage goal.
 - Add .dockerignore (target/, build/, .git, .idea).
 - Pin base image versions, never `latest`.
 - Run as a non-root user.

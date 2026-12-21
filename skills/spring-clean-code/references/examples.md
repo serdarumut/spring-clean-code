@@ -212,6 +212,7 @@ WORKDIR /app
 COPY pom.xml .
 RUN mvn dependency:go-offline -B
 COPY src ./src
+# Needs spring-boot-maven-plugin in pom.xml, otherwise the jar is not executable.
 RUN mvn package -DskipTests -B   # tests run in CI, before the image is built
 
 # Runtime stage

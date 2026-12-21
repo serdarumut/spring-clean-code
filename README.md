@@ -62,17 +62,79 @@ The command is then always available and Claude never loads the skill on its own
 
 ## With vs. without the skill
 
-We gave Claude the same task twice in a small Spring Boot project: *"Add a REST API for products: create, get by id, list all, and update."*
+**Method:** four tasks on a small Spring Boot project. Each task ran twice without the skill and twice with it, every time in a fresh copy of the project. The results were scored against checklists written before the runs.
 
-To be fair: the code without the skill was already good. Constructor injection, record DTOs, `@Valid`, 201 Created, read-only transactions and `orElseThrow` were there in both versions. Current models already know basic Spring practices. The skill's value is **consistency**: decisions you want applied the same way every time.
+| Task | Check | Without | With |
+|---|---|---|---|
+| REST API | Pagination on the list endpoint | 0/2 | 2/2 |
+| REST API | Central error handling with a controller advice | 0/2 | 2/2 |
+| REST API | Field-level validation errors | 0/2 | 2/2 |
+| REST API | Comments that only repeat the code | 1/2 | 0/2 |
+| Code review | Planted issues found (out of 8) | 7 and 7 | 8 and 8 |
+| Code review | Issues labeled by severity | 0/2 | 2/2 |
+| Dockerfile | Multi-stage, dependencies first, pinned versions, non-root user, .dockerignore | 2/2 | 2/2 |
+| Dockerfile | Executable jar | 2/2 (patched in the Dockerfile) | 2/2 (fixed in pom.xml) |
+| Unit tests | JUnit 5, AssertJ, Mockito, no full application context | 2/2 | 2/2 |
+| Unit tests | Test names in the shouldX_whenY format | 0/2 | 2/2 |
 
-What the skill changed:
-- **Pagination:** the list endpoint returned every product at once without the skill. With it: `Pageable` and a `PageResponse` DTO.
-- **Central error handling:** `@ResponseStatus` on the exception without the skill. With it: `@RestControllerAdvice` with `ProblemDetail`, including field-level validation errors.
-- **No redundant comments:** Javadoc that only repeated the code was gone.
-- **Named constants:** `DEFAULT_PAGE_SIZE` instead of a bare `20`.
+### Real output: error handling and pagination
 
-This is a single run, not a benchmark. Results can vary between runs and models.
+Without the skill:
+```java
+@ResponseStatus(HttpStatus.NOT_FOUND)
+public class ProductNotFoundException extends RuntimeException {
+
+    public ProductNotFoundException(Long id) {
+        super("Product not found: " + id);
+    }
+}
+
+@GetMapping
+public List<ProductResponse> findAll() {
+    return productService.findAll();
+}
+```
+
+With the skill:
+```java
+@RestControllerAdvice
+public class GlobalExceptionHandler {
+
+    @ExceptionHandler(ProductNotFoundException.class)
+    public ProblemDetail handleProductNotFound(ProductNotFoundException exception) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, exception.getMessage());
+    }
+
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ProblemDetail handleValidationFailure(MethodArgumentNotValidException exception) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, "Request validation failed");
+        problem.setProperty("errors", fieldErrors(exception));
+        return problem;
+    }
+    // ...
+}
+
+@GetMapping
+public PageResponse<ProductResponse> getAll(@PageableDefault(size = DEFAULT_PAGE_SIZE) Pageable pageable) {
+    return PageResponse.from(productService.getAll(pageable));
+}
+```
+
+### Real output: review mode
+
+Two lines from a review with the skill:
+```
+[high] ProductController.java:25 — entity used as request body — any client can send id and viewCount. With an existing id, save() overwrites that product instead of creating a new one. Fix: accept a CreateProductRequest record (only name and price) and build the entity in the service.
+[medium] ProductService.java:22 — boolean flag parameter — save(product, boolean applyDiscount) hides two behaviours, and the controller always passes true. Fix: create without the flag and move the discount into a named method, e.g. Product.applyBulkDiscount() or a PricingPolicy.
+```
+
+### Honest notes
+
+- The code without the skill was good too. Constructor injection, record DTOs, `@Valid`, 201 Created, read-only transactions and `orElseThrow` were there in every API run. Reviews without the skill also found real bugs we had not planted, such as lost view-count updates under concurrent requests and unrounded discounted prices.
+- The skill's value is **consistency**: decisions you want applied the same way every time.
+- Unit tests: no real difference in quality, only in naming style. Without the skill, Dockerfiles sometimes used extra build-cache techniques that the skill does not ask for.
+- Cost: from roughly the same up to about 25% more per task.
+- Small sample: two runs per condition, one model. This is not a benchmark, and results can vary.
 
 ## Structure
 
